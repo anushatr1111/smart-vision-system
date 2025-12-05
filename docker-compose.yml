@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # 1. The Database
+  mongodb:
+    image: mongo:latest
+    container_name: smart-vision-db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  # 2. The Python Backend
+  backend:
+    build: ./backend
+    container_name: smart-vision-api
+    depends_on:
+      - mongodb
+    ports:
+      - "8000:8000"
+    volumes:
+      # Map the local uploads folder so images survive restart
+      - ./backend/static/uploads:/app/static/uploads
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017
+      - DB_NAME=smart_vision_db
+
+volumes:
+  mongo_data:
